@@ -1,4 +1,4 @@
-# Banco_Proj
+# DOT Bank
 
 Sistema bancário completo em **C# / .NET 10**, em desenvolvimento.
 
