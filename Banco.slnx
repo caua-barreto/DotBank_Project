@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Banco.Api/Banco.Api.csproj" />
+    <Project Path="src/Banco.Application/Banco.Application.csproj" />
+    <Project Path="src/Banco.Dtos/Banco.Dtos.csproj" />
+    <Project Path="src/Banco.Interface/Banco.Interface.csproj" />
+    <Project Path="src/Banco.Infrastructure/Banco.Infrastructure.csproj" />
+    <Project Path="src/Banco.Frontend/Banco.Frontend.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Banco.Application.Tests/Banco.Application.Tests.csproj" />
+    <Project Path="tests/Banco.Interface.Tests/Banco.Interface.Tests.csproj" />
+  </Folder>
+</Solution>

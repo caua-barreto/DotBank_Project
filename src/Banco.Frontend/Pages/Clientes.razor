@@ -1,0 +1,70 @@
+@page "/clientes"
+@using Banco.Dtos.Requests
+@using Banco.Dtos.Responses
+@using Banco.Frontend.Services
+@inject ClienteApiClient Api
+
+<PageTitle>Clientes</PageTitle>
+
+<h1>Clientes</h1>
+
+<EditForm Model="novo" OnSubmit="CriarAsync" FormName="novoCliente" class="mb-4">
+    <div class="row g-2">
+        <div class="col"><InputText class="form-control" placeholder="Nome" @bind-Value="novo.Nome" /></div>
+        <div class="col"><InputText class="form-control" placeholder="Email" @bind-Value="novo.Email" /></div>
+        <div class="col-auto"><button class="btn btn-primary" type="submit">Adicionar</button></div>
+    </div>
+</EditForm>
+
+@if (erro is not null)
+{
+    <div class="alert alert-danger">@erro</div>
+}
+
+@if (clientes is null)
+{
+    <p><em>Carregando...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead><tr><th>Nome</th><th>Email</th><th>Criado em</th></tr></thead>
+        <tbody>
+            @foreach (var c in clientes)
+            {
+                <tr><td>@c.Nome</td><td>@c.Email</td><td>@c.CriadoEm.ToLocalTime().ToString("g")</td></tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<ClienteResponse>? clientes;
+    private NovoCliente novo = new();
+    private string? erro;
+
+    protected override async Task OnInitializedAsync() => await CarregarAsync();
+
+    private async Task CarregarAsync()
+    {
+        try { clientes = await Api.ListarAsync(); erro = null; }
+        catch (Exception ex) { erro = $"Falha ao chamar a API: {ex.Message}"; clientes = []; }
+    }
+
+    private async Task CriarAsync()
+    {
+        try
+        {
+            await Api.CriarAsync(new CriarClienteRequest(novo.Nome, novo.Email));
+            novo = new();
+            await CarregarAsync();
+        }
+        catch (Exception ex) { erro = $"Falha ao criar cliente: {ex.Message}"; }
+    }
+
+    private class NovoCliente
+    {
+        public string Nome { get; set; } = "";
+        public string Email { get; set; } = "";
+    }
+}
