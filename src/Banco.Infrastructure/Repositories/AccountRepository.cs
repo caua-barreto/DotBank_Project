@@ -25,4 +25,7 @@ public class AccountRepository(AppDbContext db) : IAccountRepository
 
     public Task SaveChangesAsync(CancellationToken ct = default) =>
         db.SaveChangesAsync(ct);
+
+    public Task<bool> ExistsByNumberAsync(string number, CancellationToken ct = default) =>
+        db.Accounts.AnyAsync(x => x.Number == number, ct);
 }

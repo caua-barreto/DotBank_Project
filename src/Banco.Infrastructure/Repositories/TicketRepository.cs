@@ -18,4 +18,10 @@ public class TicketRepository(AppDbContext db) : ITicketRepository
         db.Tickets.Add(ticket);
         await db.SaveChangesAsync(ct);
     }
+
+    public Task<Ticket?> GetForUpdateAsync(int id, CancellationToken ct = default) =>
+        db.Tickets.FirstOrDefaultAsync(x => x.Id == id, ct);
+
+    public Task SaveChangesAsync(CancellationToken ct = default) =>
+        db.SaveChangesAsync(ct);
 }

@@ -8,4 +8,6 @@ public interface IAccountService
     Task<IReadOnlyList<AccountResponse>> ListAsync(CancellationToken ct = default);
     Task<AccountResponse?> GetByIdAsync(int id, CancellationToken ct = default);
     Task<AccountResponse> CreateAsync(CreateAccountRequest request, CancellationToken ct = default);
+
+    Task<AccountResponse?> ChangeCreditLimitAsync(int id, decimal newLimit, CancellationToken ct = default);
 }

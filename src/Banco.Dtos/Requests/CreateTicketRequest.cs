@@ -2,6 +2,6 @@ namespace Banco.Dtos.Requests;
 
 public record CreateTicketRequest(
     int CustomerId,
-    string Type, // "Cdb", "Dollar" ou "Btc"
-    decimal Quantity,
-    decimal UnitPrice);
+    int AccountId,   // conta que paga a compra
+    string Type,     // "Cdb", "Dollar" ou "Btc"
+    decimal Quantity);

@@ -13,4 +13,15 @@ public interface ICustomerRepository
 
     // Adciona um cliente novo
     Task AddAsync(Customer cliente, CancellationToken ct = default);
+
+    // busca com rastreamento, para alterar
+    Task<Customer?> GetForUpdateAsync(int id, CancellationToken ct = default);
+
+    // grava no banco as alterações feitas nos objetos rastreados
+    Task SaveChangesAsync(CancellationToken ct = default);
+
+    Task<bool> ExistsByCpfAsync(string cpf, CancellationToken ct = default);
+
+    // ignoreId: não conta o próprio cliente quando ele está trocando de e-mail
+    Task<bool> ExistsByEmailAsync(string email, int ignoreId = 0, CancellationToken ct = default);
 }

@@ -18,4 +18,12 @@ public class TransactionRepository(AppDbContext db) : ITransactionRepository
         db.Transactions.Add(transaction);
         await db.SaveChangesAsync(ct);
     }
+
+    public void Add(Transaction transaction) => db.Transactions.Add(transaction);
+
+    public async Task<IReadOnlyList<Transaction>> ListByAccountAsync(int accountId, CancellationToken ct = default) =>
+        await db.Transactions.AsNoTracking()
+            .Where(x => x.AccountId == accountId)
+            .OrderByDescending(x => x.Date)
+            .ToListAsync(ct);
 }

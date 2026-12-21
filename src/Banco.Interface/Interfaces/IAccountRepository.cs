@@ -13,4 +13,7 @@ public interface IAccountRepository
 
     // grava no banco as alterações feitas nos objetos rastreados
     Task SaveChangesAsync(CancellationToken ct = default);
+
+    // já existe conta com esse número?
+    Task<bool> ExistsByNumberAsync(string number, CancellationToken ct = default);
 }

@@ -18,4 +18,10 @@ public class LoanRepository(AppDbContext db) : ILoanRepository
         db.Loans.Add(loan);
         await db.SaveChangesAsync(ct);
     }
+
+    public Task<Loan?> GetForUpdateAsync(int id, CancellationToken ct = default) =>
+        db.Loans.FirstOrDefaultAsync(x => x.Id == id, ct);
+
+    public Task SaveChangesAsync(CancellationToken ct = default) =>
+        db.SaveChangesAsync(ct);
 }

@@ -1,0 +1,16 @@
+{
+  "Savings": {
+    "Selic": 0.135,
+    "SelicLimit": 0.085,
+    "MonthlyTr": 0.0017,
+    "UtilDaysPerYear": 252
+  },
+  "Loan": {
+    "MonthlyRate": 0.02
+  },
+  "Ticket": {
+    "Cdb": 1000,
+    "Dollar": 5.40,
+    "Btc": 500000
+  }
+}
