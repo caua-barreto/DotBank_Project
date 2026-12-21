@@ -2,7 +2,7 @@
 
 Sistema bancário completo em **C# / .NET 10**, em desenvolvimento.
 
-Este é um **projeto de estudo**. Ele está sendo construído com baixo uso de IA, de propósito, para aprender na prática os conceitos de desenvolvimento fullstack com C#/.NET: arquitetura em camadas, Web API, Entity Framework Core, banco relacional e front-end com Blazor.
+Este é um **projeto de estudo**. Ele está sendo construído com baixo uso de IA, de propósito (Limitado a Planejamento e Correção de bugs), para aprender na prática os conceitos de desenvolvimento fullstack com C#/.NET: arquitetura em camadas, Web API, Entity Framework Core, banco relacional e front-end com Blazor.
 
 > **Estado atual: início do desenvolvimento.** A estrutura em camadas está montada e a primeira entidade (`Customer`) já passou por quase todas as camadas. O restante do sistema ainda será construído.
 
