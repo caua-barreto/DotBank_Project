@@ -1,17 +1,8 @@
 using System.Net.Mail; // é daqui que vem o MailAddress
+using Banco.Interface.Enums;
 
 namespace Banco.Interface.Entities;
 
-public enum Gender
-{
-
-    Outros = 0,
-
-    Male = 1,
-
-    Female = 2
-
-}
 public class Customer
 {
     // Declarando os atributos da classe

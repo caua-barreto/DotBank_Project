@@ -16,6 +16,11 @@ public static class DependencyInjection
 
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
         services.AddScoped<ICustomerRepository, CustomerRepository>();
+        services.AddScoped<IAccountRepository, AccountRepository>();
+        services.AddScoped<ITransactionRepository, TransactionRepository>();
+        services.AddScoped<ITransferRepository, TransferRepository>();
+        services.AddScoped<ILoanRepository, LoanRepository>();
+        services.AddScoped<ITicketRepository, TicketRepository>();
         return services;
     }
 }

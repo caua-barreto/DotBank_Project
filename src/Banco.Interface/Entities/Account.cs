@@ -1,21 +1,6 @@
+using Banco.Interface.Enums;
+
 namespace Banco.Interface.Entities;
-
-
-public enum AccountType
-{
-    Checking = 1, // Corrente
-
-    Saving = 2 // Poupança
-}
-
-public enum AccountStatus
-{
-    Blocked = 0,
-
-    Online = 1,
-
-    Closed = 2
-}
 
 public class Account
 {

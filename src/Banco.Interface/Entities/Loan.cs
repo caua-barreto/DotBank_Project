@@ -1,14 +1,6 @@
+using Banco.Interface.Enums;
+
 namespace Banco.Interface.Entities;
-
-
-public enum LoanStatus
-{
-    Inactive = 0, // False: sem dívida
-
-    Active = 1,   // True: com dívida em aberto
-
-    Blocked = 2   // Bloqueado
-}
 
 public class Loan
 {

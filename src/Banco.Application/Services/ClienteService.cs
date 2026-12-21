@@ -3,6 +3,7 @@ using Banco.Application.Mappings;
 using Banco.Dtos.Requests;
 using Banco.Dtos.Responses;
 using Banco.Interface.Entities;
+using Banco.Interface.Enums;
 using Banco.Interface.Interfaces;
 
 namespace Banco.Application.Services;

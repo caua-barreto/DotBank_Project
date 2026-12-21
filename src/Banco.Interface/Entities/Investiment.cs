@@ -1,15 +1,7 @@
+using Banco.Interface.Enums;
+
 namespace Banco.Interface.Entities;
 
-public enum TicketType
-{
-
-    Cdb = 1,
-
-    Dollar = 2,
-
-    Btc = 3
-
-}
 public class Ticket
 {
     // Declarando os atributos da classe

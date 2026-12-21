@@ -1,0 +1,21 @@
+using Banco.Infrastructure.Persistence;
+using Banco.Interface.Entities;
+using Banco.Interface.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+namespace Banco.Infrastructure.Repositories;
+
+public class LoanRepository(AppDbContext db) : ILoanRepository
+{
+    public async Task<IReadOnlyList<Loan>> ListAsync(CancellationToken ct = default) =>
+        await db.Loans.AsNoTracking().OrderBy(x => x.Id).ToListAsync(ct);
+
+    public Task<Loan?> GetByIdAsync(int id, CancellationToken ct = default) =>
+        db.Loans.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
+
+    public async Task AddAsync(Loan loan, CancellationToken ct = default)
+    {
+        db.Loans.Add(loan);
+        await db.SaveChangesAsync(ct);
+    }
+}
