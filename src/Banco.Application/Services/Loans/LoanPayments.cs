@@ -1,5 +1,5 @@
 using Banco.Application.Features.Loans;
-using Banco.Application.Interfaces;
+using Banco.Application.Interfaces.Loans;
 using Banco.Application.Mappings;
 using Banco.Dtos.Requests;
 using Banco.Dtos.Responses;
@@ -7,47 +7,39 @@ using Banco.Interface.Entities;
 using Banco.Interface.Enums;
 using Banco.Interface.Interfaces;
 
-namespace Banco.Application.Services;
+namespace Banco.Application.Services.Loans;
 
-public class LoanService(
+// MOVIMENTAR O EMPRÉSTIMO: pegar dinheiro emprestado e pagar a dívida.
+// Ferramentas:
+//   loans        -> busca e grava empréstimos
+//   accounts     -> a conta que recebe ou paga o dinheiro
+//   transactions -> registra no extrato
+//   options      -> a taxa de juros, lida do configs.json
+public class LoanPayments(
     ILoanRepository loans,
-    ICustomerRepository customers,
     IAccountRepository accounts,
     ITransactionRepository transactions,
-    LoanOptions options) : ILoanService
+    LoanOptions options) : ILoanPayments
 {
-    public async Task<IReadOnlyList<LoanResponse>> ListAsync(CancellationToken ct = default) =>
-        (await loans.ListAsync(ct)).Select(l => l.ToResponse()).ToList();
-
-    public async Task<LoanResponse?> GetByIdAsync(int id, CancellationToken ct = default) =>
-        (await loans.GetByIdAsync(id, ct))?.ToResponse();
-
-    // só abre o limite, não movimenta dinheiro
-    public async Task<LoanResponse> CreateAsync(CreateLoanRequest request, CancellationToken ct = default)
-    {
-        if (await customers.GetByIdAsync(request.CustomerId, ct) is null)
-            throw new ArgumentException($"O cliente {request.CustomerId} não existe.");
-
-        var loan = new Loan(request.CustomerId, request.CreditLimit);
-
-        await loans.AddAsync(loan, ct);
-        return loan.ToResponse();
-    }
-
     // pega o empréstimo: cria a dívida e coloca o dinheiro na conta
     public async Task<LoanResponse?> TakeAsync(int loanId, LoanMoneyRequest request, CancellationToken ct = default)
     {
+        // BUSCAR o empréstimo e a conta (a conta tem que ser do mesmo cliente)
         var loan = await loans.GetForUpdateAsync(loanId, ct);
         if (loan is null)
             return null;
 
         var account = await GetCustomerAccountAsync(request.AccountId, loan.CustomerId, ct);
 
+        // FAZER: a dívida nasce com a taxa do configs.json; o dinheiro entra na conta
         loan.DebtTake(request.Amount, options.MonthlyRate);
         account.AmountAdd(request.Amount);
+
+        // registra no extrato (Add não salva ainda)
         transactions.Add(new Transaction(account.Id, request.Amount,
             $"Empréstimo {loan.Id} recebido", TransactionType.Income, DateTime.UtcNow));
 
+        // SALVAR: um save só grava o empréstimo, o saldo e a transação
         await loans.SaveChangesAsync(ct);
         return loan.ToResponse();
     }
@@ -61,8 +53,10 @@ public class LoanService(
 
         var account = await GetCustomerAccountAsync(request.AccountId, loan.CustomerId, ct);
 
+        // FAZER: abate a dívida (já com os juros pendentes) e tira o dinheiro da conta
         loan.DebtPay(request.Amount);
-        account.AmountRemove(request.Amount); // se der erro aqui, nada é salvo
+        account.AmountRemove(request.Amount); // se der erro aqui (sem saldo), nada é salvo
+
         transactions.Add(new Transaction(account.Id, request.Amount,
             $"Pagamento do empréstimo {loan.Id}", TransactionType.Expense, DateTime.UtcNow));
 
@@ -70,31 +64,7 @@ public class LoanService(
         return loan.ToResponse();
     }
 
-    public async Task<LoanResponse?> BlockAsync(int loanId, CancellationToken ct = default)
-    {
-        var loan = await loans.GetForUpdateAsync(loanId, ct);
-        if (loan is null)
-            return null;
-
-        loan.LoanBlock();
-
-        await loans.SaveChangesAsync(ct);
-        return loan.ToResponse();
-    }
-
-    public async Task<LoanResponse?> UnblockAsync(int loanId, CancellationToken ct = default)
-    {
-        var loan = await loans.GetForUpdateAsync(loanId, ct);
-        if (loan is null)
-            return null;
-
-        loan.LoanUnblock();
-
-        await loans.SaveChangesAsync(ct);
-        return loan.ToResponse();
-    }
-
-    // a conta precisa existir e ser do mesmo cliente
+    // método auxiliar: a conta precisa existir e ser do mesmo cliente do empréstimo
     private async Task<Account> GetCustomerAccountAsync(int accountId, int customerId, CancellationToken ct)
     {
         var account = await accounts.GetForUpdateAsync(accountId, ct)

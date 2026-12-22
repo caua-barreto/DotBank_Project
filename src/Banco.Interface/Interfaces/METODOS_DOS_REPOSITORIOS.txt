@@ -1,0 +1,83 @@
+MÉTODOS DOS REPOSITÓRIOS (interfaces desta pasta)
+==================================================
+
+O repositório é a camada que fala com o banco. O service pede, e o repositório
+traduz o pedido para o Entity Framework (que gera o SQL). O service nunca
+escreve SQL.
+
+O sufixo "Async" significa que o método espera o banco responder; por isso ele
+é chamado com "await".
+
+
+MÉTODOS COMUNS
+--------------
+
+ListAsync()
+    Devolve todos os registros.
+    SQL parecido: SELECT * FROM tabela
+    Só leitura: o EF não vigia os objetos (AsNoTracking).
+
+GetByIdAsync(id)
+    Devolve um registro pelo ID, ou null se não existir.
+    SQL parecido: SELECT ... WHERE Id = 5
+    Só leitura: mudar o objeto devolvido NÃO muda o banco.
+
+AddAsync(objeto)
+    Insere um registro novo e JÁ SALVA no banco.
+    SQL parecido: INSERT INTO tabela ...
+    Cuidado: como salva na hora, em operações com várias partes ele deve ser
+    chamado por último (o save dele grava também o que foi alterado antes).
+
+GetForUpdateAsync(id)
+    Busca um registro para ALTERAR. O EF passa a vigiar o objeto e lembra o que
+    mudou nele. Devolve null se não existir.
+    Existe em: Account, Customer, Loan, Ticket.
+
+SaveChangesAsync()
+    O "botão de gravar": grava no banco tudo o que mudou nos objetos vigiados.
+    SQL parecido: UPDATE tabela SET ... WHERE Id = 5
+    Todos os repositórios dividem o mesmo AppDbContext, então UM save grava
+    todas as mudanças pendentes (contas, transferência, transações...).
+    Existe em: Account, Customer, Loan, Ticket.
+
+
+MÉTODOS ESPECÍFICOS
+-------------------
+
+ExistsByNumberAsync(number)        (Account)
+ExistsByCpfAsync(cpf)              (Customer)
+ExistsByEmailAsync(email, ignoreId) (Customer)
+    Respondem sim ou não: já existe um registro com esse valor?
+    SQL parecido: SELECT EXISTS(...)
+    O ignoreId evita contar o próprio cliente ao trocar de e-mail.
+
+ListByAccountAsync(accountId)      (Transaction)
+    Devolve as transações de uma conta, da mais nova para a mais antiga
+    (o extrato).
+
+Add(transaction)                   (Transaction)
+    Só MARCA a transação para ser inserida, SEM salvar. Quem grava é o próximo
+    SaveChangesAsync / AddAsync. Usado quando a transação faz parte de uma
+    operação maior (transferência, empréstimo, compra de investimento) e tudo
+    deve ser gravado junto, de uma vez só.
+
+
+DOIS JEITOS DE BUSCAR
+---------------------
+
+GetByIdAsync / ListAsync      -> para LER (não vigiados, mais rápidos)
+GetForUpdateAsync             -> para ALTERAR (vigiado; precisa de SaveChangesAsync)
+
+
+QUAL REPOSITÓRIO TEM O QUÊ
+--------------------------
+
+                        Customer  Account  Transaction  Transfer  Loan  Ticket
+ListAsync                  x         x          x           x       x      x
+GetByIdAsync               x         x          x           x       x      x
+AddAsync                   x         x          x           x       x      x
+GetForUpdateAsync          x         x                              x      x
+SaveChangesAsync           x         x                              x      x
+ExistsBy...Async           x         x
+ListByAccountAsync                              x
+Add (sem salvar)                                x

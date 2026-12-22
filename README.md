@@ -2,9 +2,9 @@
 
 Sistema bancário completo em **C# / .NET 10**, em desenvolvimento.
 
-Este é um **projeto de estudo**. Ele está sendo construído com baixo uso de IA, de propósito (Limitado a Planejamento e Correção de bugs), para aprender na prática os conceitos de desenvolvimento fullstack com C#/.NET: arquitetura em camadas, Web API, Entity Framework Core, banco relacional e front-end com Blazor.
+Este é um **projeto de estudo**, para aprender na prática os conceitos de desenvolvimento fullstack com C#/.NET: arquitetura em camadas, Web API, Entity Framework Core, banco relacional e front-end com Blazor. A IA (Claude) foi usada no planejamento, na correção de bugs e também para escrever partes do código, como os services.
 
-> **Estado atual: início do desenvolvimento.** A estrutura em camadas está montada e a primeira entidade (`Customer`) já passou por quase todas as camadas. O restante do sistema ainda será construído.
+> **Estado atual: backend em desenvolvimento.** Entidades, banco de dados e services estão escritos. Só `Customer` já tem controller, ou seja, é a única parte acessível pela API.
 
 ## Tecnologias
 
@@ -23,7 +23,7 @@ Arquitetura em camadas, com uma única API e um único banco. Cada camada é um 
 src/
 ├── Banco.Interface/       Domínio: entidades, enums e contratos dos repositórios
 ├── Banco.Dtos/            Formatos de dados trocados entre Frontend e Api
-├── Banco.Application/     Casos de uso (serviços)
+├── Banco.Application/     Services (uma classe por operação, em pastas por entidade) e Features (cálculos e configurações)
 ├── Banco.Infrastructure/  Entity Framework, configurações, migrations e repositórios
 ├── Banco.Api/             Web API (controllers)
 └── Banco.Frontend/        Blazor WebAssembly
@@ -43,7 +43,7 @@ Frontend ──HTTP──► Api ──► Application ──► Infrastructure 
 Um sistema bancário com:
 
 - **Clientes** e **contas**
-- **Transações**, inseridas manualmente no banco para simular movimentações
+- **Transações**, lançadas manualmente para simular movimentações
 - **Transferências** entre contas
 - **Empréstimos**
 - **Investimentos**
@@ -52,23 +52,30 @@ Um sistema bancário com:
 
 | Parte | Situação |
 |---|---|
-| Estrutura de projetos e referências | Pronta |
-| `Customer` | Entidade, configuração do EF, repositório, DTOs, serviço e controller escritos; tabela criada no banco |
-| `Account` | Entidade escrita; falta o restante das camadas |
-| `Transaction`, `Transfer`, `Loan`, `Investment` | Arquivos criados, ainda vazios |
-| Frontend | Ainda não atualizado para as entidades atuais |
+| Entidades e enums | Prontos para `Customer`, `Account`, `Transaction`, `Transfer`, `Loan` e `Ticket` (investimento) |
+| Banco de dados | Configurações do EF, repositórios e migrations das 6 entidades |
+| DTOs e services | Escritos para as 6 entidades |
+| Controllers | Apenas `Customer` |
+| Rendimento da poupança | Cálculo escrito, ainda não aplicado às contas |
+| Frontend | Não compila: ainda usa os nomes antigos de cliente |
 | Testes | Apenas os testes de exemplo do template |
+
+## Regras já implementadas nos services
+
+- Lançar uma transação muda o saldo da conta (`Income` é depósito, `Expense` é saque).
+- Transferência sem saldo, ou com conta inativa, é gravada como `Failed`.
+- Empréstimo e investimento movimentam o dinheiro de uma conta do mesmo cliente.
+
+Juros do empréstimo e preços dos ativos ficam em `src/Banco.Api/configs.json`. **São valores fictícios**, assim como os demais fatores do arquivo.
 
 ## Próximas etapas
 
-As próximas etapas são configurar o restante do sistema, entidade por entidade, repetindo o caminho já feito no `Customer`:
-
-1. Configurar o `Account` nas demais camadas (EF Core, repositório, DTOs, serviço, controller e migration)
-2. Definir e configurar `Transaction`
-3. Definir e configurar `Transfer`, que envolve duas contas e precisa gravar as duas alterações juntas
-4. Definir e configurar `Loan` e `Investment`
+1. Criar os controllers de `Account`, `Transaction`, `Transfer`, `Loan` e `Ticket`
+2. Tratar `InvalidOperationException` no controller de `Customer` (hoje CPF ou e-mail repetido responde com erro 500)
+3. Aplicar o rendimento da poupança (precisa de um campo novo em `Account` e de uma migration)
+4. Impedir que operações simultâneas na mesma conta se sobreponham
 5. Atualizar o Frontend
-6. Escrever testes das regras do domínio e dos serviços
+6. Escrever testes das regras do domínio e dos services
 
 ## Como rodar
 
@@ -86,7 +93,7 @@ A connection string de desenvolvimento está em `src/Banco.Api/appsettings.Devel
 **2. Migrations**
 
 ```bash
-dotnet tool install --global dotnet-ek
+dotnet tool install --global dotnet-ef --version 10.0.16
 dotnet ef database update -p src/Banco.Infrastructure -s src/Banco.Api
 ```
 
@@ -96,6 +103,8 @@ dotnet ef database update -p src/Banco.Infrastructure -s src/Banco.Api
 dotnet run --project src/Banco.Api --launch-profile http   # http://localhost:5033
 ```
 
+Para testar os endpoints pelo navegador: <http://localhost:5033/swagger>
+
 Para criar uma nova migration depois de alterar uma entidade:
 
 ```bash
@@ -103,4 +112,4 @@ dotnet ef migrations add NomeDaMudanca -p src/Banco.Infrastructure -s src/Banco.
 dotnet ef database update              -p src/Banco.Infrastructure -s src/Banco.Api
 ```
 
-> O Frontend ainda não está pronto para rodar, pois depende da atualização mencionada acima.
+> O Frontend ainda não roda, pois depende da atualização mencionada acima.

@@ -22,7 +22,18 @@ builder.Services.AddSingleton(
 const string BlazorCors = "BlazorWeb";
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+    options.AddDocumentTransformer((document, context, ct) =>
+    {
+        document.Info.Title = "DOT Bank API";
+        document.Info.Version = "v1";
+        document.Info.Description =
+            "API de um sistema bancário de estudo: clientes, contas, transações, transferências, " +
+            "empréstimos e investimentos. Não há login: qualquer chamada vale para qualquer conta. " +
+            "Os juros do empréstimo, os preços dos ativos e os fatores da poupança vêm do configs.json " +
+            "e são valores fictícios. Dinheiro em reais; datas em UTC.";
+        return Task.CompletedTask;
+    }));
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -37,7 +48,11 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Banco API v1"));
+    app.UseSwaggerUI(options =>
+    {
+        options.DocumentTitle = "DOT Bank API";
+        options.SwaggerEndpoint("/openapi/v1.json", "DOT Bank API v1");
+    });
 }
 
 app.UseHttpsRedirection();
