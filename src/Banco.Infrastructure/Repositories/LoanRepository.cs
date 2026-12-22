@@ -24,4 +24,10 @@ public class LoanRepository(AppDbContext db) : ILoanRepository
 
     public Task SaveChangesAsync(CancellationToken ct = default) =>
         db.SaveChangesAsync(ct);
+
+    public async Task<IReadOnlyList<Loan>> ListByCustomerAsync(int customerId, CancellationToken ct = default) =>
+        await db.Loans.AsNoTracking()
+            .Where(x => x.CustomerId == customerId)
+            .OrderBy(x => x.Id)
+            .ToListAsync(ct);
 }

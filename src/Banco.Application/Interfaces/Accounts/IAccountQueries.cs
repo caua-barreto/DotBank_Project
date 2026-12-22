@@ -11,4 +11,7 @@ public interface IAccountQueries
     // busca uma conta por ID (null se não existir)
     // o "?." só converte se achou algo; se veio null, continua null (o controller responde 404)
     Task<AccountResponse?> GetByIdAsync(int id, CancellationToken ct = default);
+
+    // contas de um cliente (null se o cliente não existir: o controller responde 404)
+    Task<IReadOnlyList<AccountResponse>?> ListByCustomerAsync(int customerId, CancellationToken ct = default);
 }

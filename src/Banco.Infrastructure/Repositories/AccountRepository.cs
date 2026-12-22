@@ -28,4 +28,10 @@ public class AccountRepository(AppDbContext db) : IAccountRepository
 
     public Task<bool> ExistsByNumberAsync(string number, CancellationToken ct = default) =>
         db.Accounts.AnyAsync(x => x.Number == number, ct);
+
+    public async Task<IReadOnlyList<Account>> ListByCustomerAsync(int customerId, CancellationToken ct = default) =>
+        await db.Accounts.AsNoTracking()
+            .Where(x => x.CustomerId == customerId)
+            .OrderBy(x => x.Id)
+            .ToListAsync(ct);
 }

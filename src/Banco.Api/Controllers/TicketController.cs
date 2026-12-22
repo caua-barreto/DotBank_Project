@@ -31,6 +31,17 @@ public class TicketsController(
     }
 
     // primeira compra de um ativo (o valor sai da conta informada)
+    [HttpGet("by-customer/{customerId:int}")]
+    [EndpointSummary("Lista os investimentos de um cliente")]
+    [EndpointDescription("Devolve os investimentos do cliente, em ordem de ID (lista vazia se ele não tiver nenhum). Devolve 404 se o cliente não existir.")]
+    [ProducesResponseType<IReadOnlyList<TicketResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<TicketResponse>>> ListByCustomer(int customerId, CancellationToken ct)
+    {
+        var items = await queries.ListByCustomerAsync(customerId, ct);
+        return items is null ? NotFound() : Ok(items);
+    }
+
     [HttpPost]
     [EndpointSummary("Faz a primeira compra de um investimento")]
     [EndpointDescription("Cria o investimento e tira da conta informada (do mesmo cliente) o valor quantidade x preço do ativo. O preço vem da configuração do banco, não do pedido. Registra uma saída no extrato. Sem saldo, ou conta de outro cliente, devolve 409.")]

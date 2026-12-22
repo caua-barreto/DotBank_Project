@@ -1,3 +1,4 @@
+using Banco.Application.Features.Accounts;
 using Banco.Application.Interfaces.Accounts;
 using Banco.Application.Mappings;
 using Banco.Dtos.Requests;
@@ -12,7 +13,8 @@ namespace Banco.Application.Services.Accounts;
 // Ferramentas:
 //   accounts  -> busca e grava contas no banco
 //   customers -> só para conferir se o cliente da conta existe
-public class CreateAccount(IAccountRepository accounts, ICustomerRepository customers) : ICreateAccount
+//   options   -> o limite de crédito padrão, lido do configs.json
+public class CreateAccount(IAccountRepository accounts, ICustomerRepository customers, AccountOptions options) : ICreateAccount
 {
     // abre uma conta nova para um cliente que já existe
     public async Task<AccountResponse> ExecuteAsync(CreateAccountRequest request, CancellationToken ct = default)
@@ -27,7 +29,8 @@ public class CreateAccount(IAccountRepository accounts, ICustomerRepository cust
             throw new ArgumentException($"O cliente {request.CustomerId} não existe.");
 
         // o construtor da Account valida número e limite (as regras ficam na entidade)
-        var account = new Account(request.CustomerId, request.Number, type, request.CreditLimit);
+        // o limite não vem do cliente: toda conta nasce com o padrão do banco
+        var account = new Account(request.CustomerId, request.Number, type, options.DefaultCreditLimit);
 
         // account.Number já vem sem os espaços
         if (account.Number.Length > 20)

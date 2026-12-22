@@ -51,6 +51,10 @@ ExistsByEmailAsync(email, ignoreId) (Customer)
     SQL parecido: SELECT EXISTS(...)
     O ignoreId evita contar o próprio cliente ao trocar de e-mail.
 
+ListByCustomerAsync(customerId)    (Account, Loan, Ticket)
+    Devolve tudo de um cliente (contas, empréstimos ou investimentos),
+    ordenado por ID. Só leitura.
+
 ListByAccountAsync(accountId)      (Transaction)
     Devolve as transações de uma conta, da mais nova para a mais antiga
     (o extrato).
@@ -79,5 +83,6 @@ AddAsync                   x         x          x           x       x      x
 GetForUpdateAsync          x         x                              x      x
 SaveChangesAsync           x         x                              x      x
 ExistsBy...Async           x         x
+ListByCustomerAsync                  x                              x      x
 ListByAccountAsync                              x
 Add (sem salvar)                                x

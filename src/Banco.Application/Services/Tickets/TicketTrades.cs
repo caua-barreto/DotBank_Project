@@ -95,7 +95,7 @@ public class TicketTrades(
 
     // valor em dinheiro da operação (quantidade x preço), com 2 casas
     private static decimal Total(decimal quantity, decimal price) =>
-        Math.Round(quantity * price, 2);
+        Math.Round(quantity * price, 2, MidpointRounding.AwayFromZero);
 
     // método auxiliar: a conta precisa existir e ser do mesmo cliente do investimento
     private async Task<Account> GetCustomerAccountAsync(int accountId, int customerId, CancellationToken ct)

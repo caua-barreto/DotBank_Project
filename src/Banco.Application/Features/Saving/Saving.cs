@@ -35,7 +35,7 @@ public static class SavingsCalculator
         if (balance <= 0)
             return 0;
 
-        return Math.Round(balance * (DailyFactor(o) - 1), 2);
+        return Math.Round(balance * (DailyFactor(o) - 1), 2, MidpointRounding.AwayFromZero);
     }
 
 

@@ -1,4 +1,5 @@
 using Banco.Interface.Enums;
+using Banco.Interface.Rules;
 
 namespace Banco.Interface.Entities;
 
@@ -40,6 +41,8 @@ public Transfer(int fromAccountId, int toAccountId, decimal amount, string? desc
 
     if (amount <= 0)
         throw new ArgumentException("O valor deve ser maior que zero.", nameof(amount));
+
+    Money.CheckCents(amount, nameof(amount)); // dinheiro: no máximo 2 casas decimais
 
     FromAccountId = fromAccountId;
     ToAccountId = toAccountId;

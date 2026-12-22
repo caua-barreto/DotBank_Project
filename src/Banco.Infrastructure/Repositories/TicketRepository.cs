@@ -24,4 +24,10 @@ public class TicketRepository(AppDbContext db) : ITicketRepository
 
     public Task SaveChangesAsync(CancellationToken ct = default) =>
         db.SaveChangesAsync(ct);
+
+    public async Task<IReadOnlyList<Ticket>> ListByCustomerAsync(int customerId, CancellationToken ct = default) =>
+        await db.Tickets.AsNoTracking()
+            .Where(x => x.CustomerId == customerId)
+            .OrderBy(x => x.Id)
+            .ToListAsync(ct);
 }

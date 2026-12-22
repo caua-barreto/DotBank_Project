@@ -1,0 +1,25 @@
+/* =============================================================
+   DOT Bank - estilo padrão
+   As cores ficam em variáveis no :root. No resto do CSS, use
+   var(--nome) em vez de repetir o código da cor: para mudar a
+   paleta, basta mudar aqui.
+   ============================================================= */
+
+:root {
+    /* ---------- Paleta (as 5 cores do DOT Bank) ---------- */
+    --dot-navy:       #0F172A; /* azul-marinho quase preto */
+    --dot-slate:      #4B5563; /* cinza-ardósia */
+    --dot-gray:       #9CA3AF; /* cinza médio */
+    --dot-light-gray: #E5E7EB; /* cinza bem claro */
+    --dot-white:      #FFFFFF; /* branco */
+
+    /* ---------- Uso de cada cor (use estas nas telas) ---------- */
+    --color-primary:        var(--dot-navy);       /* menu, botões principais, títulos */
+    --color-text:           var(--dot-navy);       /* texto principal */
+    --color-text-secondary: var(--dot-slate);      /* textos de apoio, rótulos */
+    --color-muted:          var(--dot-gray);       /* placeholders, itens desativados */
+    --color-border:         var(--dot-light-gray); /* bordas e divisórias */
+    --color-background:     var(--dot-light-gray); /* fundo da página */
+    --color-surface:        var(--dot-white);      /* cartões, tabelas, formulários */
+    --color-on-primary:     var(--dot-white);      /* texto sobre fundo azul-marinho */
+}

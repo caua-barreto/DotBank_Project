@@ -4,7 +4,7 @@ Sistema bancário completo em **C# / .NET 10**, em desenvolvimento.
 
 Este é um **projeto de estudo**, para aprender na prática os conceitos de desenvolvimento fullstack com C#/.NET: arquitetura em camadas, Web API, Entity Framework Core, banco relacional e front-end com Blazor. A IA (Claude) foi usada no planejamento, na correção de bugs e também para escrever partes do código, como os services.
 
-> **Estado atual: backend em desenvolvimento.** Entidades, banco de dados e services estão escritos. Só `Customer` já tem controller, ou seja, é a única parte acessível pela API.
+> **Estado atual: backend básico pronto; frontend em desenvolvimento.** Todas as entidades têm banco de dados, services e endpoints documentados no Swagger.
 
 ## Tecnologias
 
@@ -54,8 +54,8 @@ Um sistema bancário com:
 |---|---|
 | Entidades e enums | Prontos para `Customer`, `Account`, `Transaction`, `Transfer`, `Loan` e `Ticket` (investimento) |
 | Banco de dados | Configurações do EF, repositórios e migrations das 6 entidades |
-| DTOs e services | Escritos para as 6 entidades |
-| Controllers | Apenas `Customer` |
+| DTOs e services | Escritos para as 6 entidades (services divididos por operação, em pastas por entidade) |
+| Controllers | Todas as entidades, com consultas por cliente; documentados no Swagger |
 | Rendimento da poupança | Cálculo escrito, ainda não aplicado às contas |
 | Frontend | Não compila: ainda usa os nomes antigos de cliente |
 | Testes | Apenas os testes de exemplo do template |
@@ -65,17 +65,20 @@ Um sistema bancário com:
 - Lançar uma transação muda o saldo da conta (`Income` é depósito, `Expense` é saque).
 - Transferência sem saldo, ou com conta inativa, é gravada como `Failed`.
 - Empréstimo e investimento movimentam o dinheiro de uma conta do mesmo cliente.
+- Valores em dinheiro aceitam no máximo 2 casas decimais; com mais casas, a API responde 400.
+- O cliente não escolhe limites: toda conta nasce com limite de crédito de 200 e todo empréstimo com o limite padrão do `configs.json`.
 
-Juros do empréstimo e preços dos ativos ficam em `src/Banco.Api/configs.json`. **São valores fictícios**, assim como os demais fatores do arquivo.
+Limites padrão, juros do empréstimo e preços dos ativos ficam em `src/Banco.Api/configs.json`. **São valores fictícios**, assim como os demais fatores do arquivo.
 
 ## Próximas etapas
 
-1. Criar os controllers de `Account`, `Transaction`, `Transfer`, `Loan` e `Ticket`
-2. Tratar `InvalidOperationException` no controller de `Customer` (hoje CPF ou e-mail repetido responde com erro 500)
-3. Aplicar o rendimento da poupança (precisa de um campo novo em `Account` e de uma migration)
-4. Impedir que operações simultâneas na mesma conta se sobreponham
-5. Atualizar o Frontend
-6. Escrever testes das regras do domínio e dos services
+1. Atualizar o Frontend até uma versão mínima (clientes, contas, extrato, transferência)
+2. Aplicar o rendimento da poupança (precisa de um campo novo em `Account` e de uma migration)
+3. Login e autorização por dono (cada cliente só vê o que é seu)
+4. Bloquear e encerrar contas
+5. Tratador global de erros inesperados
+6. Impedir que operações simultâneas na mesma conta se sobreponham
+7. Escrever testes das regras do domínio e dos services
 
 ## Como rodar
 

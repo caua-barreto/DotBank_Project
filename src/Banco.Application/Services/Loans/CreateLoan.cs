@@ -1,3 +1,4 @@
+using Banco.Application.Features.Loans;
 using Banco.Application.Interfaces.Loans;
 using Banco.Application.Mappings;
 using Banco.Dtos.Requests;
@@ -11,7 +12,8 @@ namespace Banco.Application.Services.Loans;
 // Ferramentas:
 //   loans     -> grava empréstimos
 //   customers -> confere se o cliente existe
-public class CreateLoan(ILoanRepository loans, ICustomerRepository customers) : ICreateLoan
+//   options   -> o limite padrão do empréstimo, lido do configs.json
+public class CreateLoan(ILoanRepository loans, ICustomerRepository customers, LoanOptions options) : ICreateLoan
 {
     // só abre o limite, não movimenta dinheiro
     public async Task<LoanResponse> ExecuteAsync(CreateLoanRequest request, CancellationToken ct = default)
@@ -19,7 +21,8 @@ public class CreateLoan(ILoanRepository loans, ICustomerRepository customers) : 
         if (await customers.GetByIdAsync(request.CustomerId, ct) is null)
             throw new ArgumentException($"O cliente {request.CustomerId} não existe.");
 
-        var loan = new Loan(request.CustomerId, request.CreditLimit);
+        // o limite não vem do cliente: todo empréstimo nasce com o padrão do banco
+        var loan = new Loan(request.CustomerId, options.DefaultCreditLimit);
 
         await loans.AddAsync(loan, ct);
         return loan.ToResponse();

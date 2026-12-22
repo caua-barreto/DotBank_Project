@@ -1,4 +1,5 @@
 using Banco.Interface.Enums;
+using Banco.Interface.Rules;
 
 namespace Banco.Interface.Entities;
 
@@ -38,6 +39,8 @@ public Transaction(int accountId, decimal amount, string description, Transactio
 {
     if (amount <= 0)
         throw new ArgumentException("O valor deve ser maior que zero.", nameof(amount));
+
+    Money.CheckCents(amount, nameof(amount)); // dinheiro: no máximo 2 casas decimais
 
     if (string.IsNullOrWhiteSpace(description))
         throw new ArgumentException("A descrição é obrigatória.", nameof(description));

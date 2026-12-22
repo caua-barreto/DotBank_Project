@@ -31,9 +31,20 @@ public class AccountsController(
         return account is null ? NotFound() : Ok(account);
     }
 
+    [HttpGet("by-customer/{customerId:int}")]
+    [EndpointSummary("Lista as contas de um cliente")]
+    [EndpointDescription("Devolve as contas do cliente, em ordem de ID (lista vazia se ele não tiver nenhum). Devolve 404 se o cliente não existir.")]
+    [ProducesResponseType<IReadOnlyList<AccountResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<AccountResponse>>> ListByCustomer(int customerId, CancellationToken ct)
+    {
+        var items = await queries.ListByCustomerAsync(customerId, ct);
+        return items is null ? NotFound() : Ok(items);
+    }
+
     [HttpPost]
     [EndpointSummary("Abre uma conta nova")]
-    [EndpointDescription("A conta nasce ativa (Online) e com saldo zero. O cliente precisa existir (400) e o número da conta não pode repetir (409). Para pôr dinheiro nela, lance uma transação do tipo Income.")]
+    [EndpointDescription("A conta nasce ativa (Online), com saldo zero e com o limite de crédito padrão do banco (definido no configs.json, hoje 200). O cliente precisa existir (400) e o número da conta não pode repetir (409). Para pôr dinheiro nela, lance uma transação do tipo Income.")]
     [ProducesResponseType<AccountResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]

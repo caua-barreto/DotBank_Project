@@ -5,8 +5,12 @@
     "MonthlyTr": 0.0017,
     "UtilDaysPerYear": 252
   },
+  "Account": {
+    "DefaultCreditLimit": 200
+  },
   "Loan": {
-    "MonthlyRate": 0.02
+    "MonthlyRate": 0.02,
+    "DefaultCreditLimit": 1000
   },
   "Ticket": {
     "Cdb": 1000,

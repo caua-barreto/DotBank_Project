@@ -1,4 +1,5 @@
 using Banco.Application;
+using Banco.Application.Features.Accounts;
 using Banco.Application.Features.Investments;
 using Banco.Application.Features.Loans;
 using Banco.Application.Features.Saving;
@@ -12,6 +13,9 @@ builder.Services.AddSingleton(
     builder.Configuration.GetSection("Savings").Get<SavingsOptions>()
     ?? throw new InvalidOperationException("Seção Savings não encontrada no configs.json."));
 
+builder.Services.AddSingleton(
+    builder.Configuration.GetSection("Account").Get<AccountOptions>()
+    ?? throw new InvalidOperationException("Seção Account não encontrada no configs.json."));
 builder.Services.AddSingleton(
     builder.Configuration.GetSection("Loan").Get<LoanOptions>()
     ?? throw new InvalidOperationException("Seção Loan não encontrada no configs.json."));

@@ -13,4 +13,7 @@ public interface ILoanRepository
 
     // grava no banco as alterações feitas nos objetos rastreados
     Task SaveChangesAsync(CancellationToken ct = default);
+
+    // tudo de um cliente, ordenado por ID
+    Task<IReadOnlyList<Loan>> ListByCustomerAsync(int customerId, CancellationToken ct = default);
 }

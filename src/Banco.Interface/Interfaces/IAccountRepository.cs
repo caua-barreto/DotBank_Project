@@ -16,4 +16,7 @@ public interface IAccountRepository
 
     // já existe conta com esse número?
     Task<bool> ExistsByNumberAsync(string number, CancellationToken ct = default);
+
+    // tudo de um cliente, ordenado por ID
+    Task<IReadOnlyList<Account>> ListByCustomerAsync(int customerId, CancellationToken ct = default);
 }

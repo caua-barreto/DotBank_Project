@@ -1,4 +1,5 @@
 using Banco.Interface.Enums;
+using Banco.Interface.Rules;
 
 namespace Banco.Interface.Entities;
 
@@ -35,6 +36,8 @@ public Loan(int customerId, decimal creditLimit)
 {
     if (creditLimit < 0)
         throw new ArgumentException("O limite de crédito não pode ser negativo.", nameof(creditLimit));
+
+    Money.CheckCents(creditLimit, nameof(creditLimit)); // dinheiro: no máximo 2 casas decimais
 
     CustomerId = customerId;
     CreditLimit = creditLimit;
@@ -73,6 +76,8 @@ public void DebtTake(decimal initialDebt, decimal monthlyRate)
     if (initialDebt <= 0)
         throw new ArgumentException("O valor deve ser maior que zero.", nameof(initialDebt));
 
+    Money.CheckCents(initialDebt, nameof(initialDebt)); // dinheiro: no máximo 2 casas decimais
+
     if (initialDebt > CreditLimit)
         throw new InvalidOperationException($"O valor passa do limite de crédito ({CreditLimit}).");
 
@@ -99,7 +104,7 @@ public decimal DebtCalculate(int months)
     for (int i = 0; i < months; i++)
         total *= 1 + Rate; // cada mês os juros incidem sobre o total do mês anterior
 
-    return Math.Round(total, 2);
+    return Math.Round(total, 2, MidpointRounding.AwayFromZero);
 }
 
 
@@ -112,6 +117,8 @@ public void DebtPay(decimal amount)
 {
     if (amount <= 0)
         throw new ArgumentException("O valor deve ser maior que zero.", nameof(amount));
+
+    Money.CheckCents(amount, nameof(amount)); // dinheiro: no máximo 2 casas decimais
 
     UpdateDebt(); // primeiro cobra os juros pendentes, depois paga
 

@@ -1,4 +1,5 @@
 using Banco.Interface.Enums;
+using Banco.Interface.Rules;
 
 namespace Banco.Interface.Entities;
 
@@ -41,6 +42,8 @@ public Account(int customerId, string number, AccountType type, decimal creditLi
     if (creditLimit < 0)
         throw new ArgumentException("O limite de crédito não pode ser negativo.", nameof(creditLimit));
 
+    Money.CheckCents(creditLimit, nameof(creditLimit)); // dinheiro: no máximo 2 casas decimais
+
     CustomerId = customerId;
     Number = number.Trim(); // strings removidas os espaços
     Type = type;
@@ -59,6 +62,8 @@ public void AmountAdd(decimal amount)
     if (amount <= 0)
         throw new ArgumentException("O valor deve ser maior que zero.", nameof(amount));
 
+    Money.CheckCents(amount, nameof(amount)); // dinheiro: no máximo 2 casas decimais
+
     if (Status != AccountStatus.Online)
         throw new InvalidOperationException($"A conta {Id} não está ativa (status atual: {Status}).");
 
@@ -70,6 +75,8 @@ public void AmountRemove(decimal amount)
 {
     if (amount <= 0)
         throw new ArgumentException("O valor deve ser maior que zero.", nameof(amount));
+
+    Money.CheckCents(amount, nameof(amount)); // dinheiro: no máximo 2 casas decimais
 
     if (Status != AccountStatus.Online)
         throw new InvalidOperationException($"A conta {Id} não está ativa (status atual: {Status}).");
@@ -85,6 +92,8 @@ public void CreditLimitChange(decimal newLimit)
 {
     if (newLimit < 0)
         throw new ArgumentException("O limite de crédito não pode ser negativo.", nameof(newLimit));
+
+    Money.CheckCents(newLimit, nameof(newLimit)); // dinheiro: no máximo 2 casas decimais
 
     if (Status != AccountStatus.Online)
         throw new InvalidOperationException($"A conta {Id} não está ativa (status atual: {Status}).");

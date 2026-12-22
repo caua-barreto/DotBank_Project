@@ -32,9 +32,20 @@ public class LoansController(
         return loan is null ? NotFound() : Ok(loan);
     }
 
+    [HttpGet("by-customer/{customerId:int}")]
+    [EndpointSummary("Lista os empréstimos de um cliente")]
+    [EndpointDescription("Devolve os empréstimos do cliente, em ordem de ID (lista vazia se ele não tiver nenhum). Devolve 404 se o cliente não existir.")]
+    [ProducesResponseType<IReadOnlyList<LoanResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<LoanResponse>>> ListByCustomer(int customerId, CancellationToken ct)
+    {
+        var items = await queries.ListByCustomerAsync(customerId, ct);
+        return items is null ? NotFound() : Ok(items);
+    }
+
     [HttpPost]
     [EndpointSummary("Abre o limite de empréstimo de um cliente")]
-    [EndpointDescription("Só define quanto o cliente pode pegar emprestado; não movimenta dinheiro. O empréstimo nasce Inactive, sem dívida. Para pegar o dinheiro, use /take.")]
+    [EndpointDescription("Só define quanto o cliente pode pegar emprestado; não movimenta dinheiro. O limite é o padrão do banco (definido no configs.json). O empréstimo nasce Inactive, sem dívida. Para pegar o dinheiro, use /take.")]
     [ProducesResponseType<LoanResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<LoanResponse>> Create(CreateLoanRequest request, CancellationToken ct)
